@@ -60,10 +60,11 @@ body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
 .status:empty{display:none}
 .main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:1.6vmin 3vmin;padding-top:calc(1.6vmin + env(safe-area-inset-top))}
 .top{flex:none;display:flex;align-items:center;height:6.4vmin;margin-bottom:1vmin}
-.top button{font:inherit;font-size:2.4vmin;font-weight:600;color:var(--ink);background:none;border:0;height:6vmin;min-width:6vmin;padding:0 1.7vmin;border-radius:1.2vmin}
+.top button{font:inherit;font-size:2.4vmin;font-weight:600;color:var(--ink);background:none;border:0;height:6vmin;min-width:6vmin;flex:none;padding:0 1.35vmin;border-radius:1.2vmin}
 .tabs{display:flex;background:var(--line);border-radius:1.4vmin;padding:.2vmin}
 .tabs button.on{background:var(--panel);color:var(--panel-ink)}
-#gear{margin-left:.6vmin}
+#askBtn{margin-left:.6vmin}#askBtn[hidden]{display:none}
+#gear{padding:0;display:flex;align-items:center;justify-content:center}#gear svg{width:3.3vmin;height:3.3vmin}
 #back{margin-left:0;color:var(--ink);text-decoration:underline}
 .nav{margin-left:auto;display:flex;align-items:center;font-size:2.6vmin;font-weight:700;white-space:nowrap}
 .nav button{font-size:4.4vmin;line-height:1;padding:0}
@@ -146,7 +147,7 @@ body.night #fx{display:none}
 @media (prefers-reduced-motion:reduce){#fx{display:none}}
 .modal{position:fixed;z-index:2;top:0;left:0;right:0;bottom:0;background:rgba(7,15,12,.82);display:flex;align-items:center;justify-content:center;font-size:17px}
 .modal[hidden]{display:none}
-.modal form{background:#fff;color:#14231e;border-radius:16px;padding:24px;width:min(520px,94vw);max-height:96vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.modal>form,.card{background:#fff;color:#14231e;border-radius:16px;padding:24px;width:min(520px,94vw);max-height:96vh;overflow:auto;-webkit-overflow-scrolling:touch}
 #plan form{width:min(860px,96vw)}
 .modal h1{font-size:23px;margin-bottom:6px}
 .modal p{line-height:1.4;color:#4d625a}
@@ -156,6 +157,25 @@ body.night #fx{display:none}
 .modal button.alt{background:#fff;color:#16382f}
 .modal button:disabled{opacity:.5}
 .modal .msg{color:#a32424;margin-top:10px}.modal .msg:empty{display:none}
+.pick{display:flex;background:#dde6e1;border-radius:12px;padding:3px;margin-bottom:14px}
+.modal .pick button{flex:1;margin:0;padding:10px;border:0;background:none;color:#16382f}
+.modal .pick button.on{background:#16382f;color:#fff}
+#dayRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-column-gap:14px}
+#dayRows select{display:block;width:100%;height:46px;margin-top:5px;font:inherit;font-weight:400;padding:0 8px;border:1px solid #8fa39a;border-radius:9px;background:#fff;color:#14231e}
+@media (max-width:560px){#dayRows{grid-template-columns:minmax(0,1fr)}}
+#dayNote{margin-top:10px}#dayNote:empty{display:none}
+.modal input[type=date]{max-width:260px;-webkit-appearance:none;min-height:46px}
+.card{width:min(680px,94vw);height:min(600px,92vh);display:flex;flex-direction:column}
+.askTop{display:flex;align-items:center;justify-content:space-between}.modal .askTop button{margin:0;padding:8px 14px}
+#askLog{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+#askLog>div{margin-bottom:10px;line-height:1.4;overflow-wrap:break-word}
+#askLog .me{margin-left:18%;background:#dde6e1;border-radius:12px;padding:9px 13px}
+#askLog .plan{border:2px solid #16382f;border-radius:12px;padding:12px 14px}
+#askLog .plan li{margin:0 0 6px 18px;font-weight:600}
+#askLog .plan button{margin:8px 10px 0 0}
+#askLog .bad{color:#a32424}#askLog .wait{color:#4d625a}
+#askForm{display:flex}
+.modal #askForm input{flex:1;min-width:0;margin:0}.modal #askForm button{margin:0 0 0 10px}
 .scroll{overflow-x:auto;margin-top:12px}
 #plan table{border-collapse:collapse;width:100%}
 #plan th{text-align:left;font-size:15px;padding:4px 6px;white-space:nowrap}
@@ -178,7 +198,8 @@ body.night #fx{display:none}
   <section class="main" aria-label="Calendar">
     <div class="top">
       <div class="tabs"><button data-v="day">Day</button><button data-v="week">Week</button><button data-v="month">Month</button></div>
-      <button id="gear" aria-label="Settings">Settings</button>
+      <button id="askBtn" hidden>Ask</button>
+      <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5.6" stroke-width="3"/><path stroke-width="3.2" d="M12 1.6v3.6M12 18.8v3.6M1.6 12h3.6M18.8 12h3.6M4.65 4.65l2.5 2.5M16.85 16.85l2.5 2.5M4.65 19.35l2.5-2.5M16.85 7.15l2.5-2.5"/></g></svg></button>
       <button id="back">Today</button>
       <div class="nav"><button id="prev" aria-label="Earlier">&#8249;</button><span id="range"></span><button id="next" aria-label="Later">&#8250;</button></div>
     </div>
@@ -188,12 +209,26 @@ body.night #fx{display:none}
 <div id="fx" aria-hidden="true"></div>
 <div id="plan" class="modal" hidden>
   <form id="planForm">
-    <h1>Weekly plan</h1>
-    <p>Repeats every week. For a one-day change, add a calendar event like "Pickup: Grandma" and it wins for that day. When daycare is closed, add "Coverage: Grandma" or an all-day PTO event to clear the warning.</p>
+    <div class="pick" id="planTabs"><button type="button" data-p="week" class="on">Every week</button><button type="button" data-p="day">Just one day</button></div>
+    <div id="planDay" hidden>
+      <label>Date<input id="dayDate" type="date"></label>
+      <p id="dayNote"></p>
+      <div id="dayRows"></div>
+    </div>
+    <div id="planWeek">
+    <p>Repeats every week. When daycare is closed, add "Coverage: Grandma" or an all-day PTO event to clear the warning.</p>
     <div class="scroll"><table id="planTable"></table></div>
+    </div>
     <p id="planMsg" class="msg" role="status"></p>
     <button type="submit" id="planSave">Save</button><button type="button" class="alt" id="planClose">Cancel</button><button type="button" class="alt" id="planConn">Calendar connection</button>
   </form>
+</div>
+<div id="ask" class="modal" hidden>
+  <div class="card">
+    <div class="askTop"><h1>Ask Claude</h1><button type="button" class="alt" id="askClose">Close</button></div>
+    <div id="askLog" role="log"></div>
+    <form id="askForm"><input id="askText" type="text" maxlength="1000" autocomplete="off" enterkeyhint="send" aria-label="Message" placeholder="Grandma is picking up Friday"><button type="submit" id="askSend">Send</button></form>
+  </div>
 </div>
 <div id="setup" class="modal" hidden>
   <form id="form">
@@ -208,7 +243,7 @@ body.night #fx{display:none}
 <script>
 (function(){
 'use strict';
-var REFRESH_MIN=5, STALE_MIN=20, NIGHT_START=22, NIGHT_END=5.5, KID_FLIP=18, IDLE_MIN=2;
+var REFRESH_MIN=5, STALE_MIN=20, NIGHT_START=22, NIGHT_END=5.5, KID_FLIP=18, IDLE_MIN=2, CLOSE_MIN=5;
 var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var $=function(id){return document.getElementById(id);};
@@ -225,7 +260,7 @@ function time(ms){var d=new Date(ms),h=d.getHours(),m=d.getMinutes();return (h%1
 
 /* Everything on one day: multi-day events included, "Dinner: tacos" pulled out. */
 function forDay(day){
-  var a=day.getTime(), b=addDays(day,1).getTime(), key=iso(day), out={events:[],dinner:'',pickup:[],dropoff:[],work:[],closed:'',cover:[],need:false}, who=workers(), once={}, away={};
+  var a=day.getTime(), b=addDays(day,1).getTime(), key=iso(day), out={events:[],dinner:'',pickup:[],dropoff:[],work:[],closed:'',cover:[],need:false,set:{pickup:'',dropoff:'',work:{}}}, who=workers(), once={}, away={};
   (feed&&feed.events||[]).forEach(function(ev){
     var on=ev.allDay ? (ev.start<=key&&ev.end>key) : (ev.start<b&&(ev.end>a||ev.start>=a));
     if(!on)return;
@@ -250,6 +285,8 @@ function forDay(day){
       sort:(ev.allDay||ev.start<a)?0:ev.start, s:Math.max(ev.allDay?a:ev.start,a),e:Math.min(ev.allDay?b:ev.end,b),whole:label==='All day',past:!ev.allDay&&ev.end<=Date.now()});
   });
   /* The weekly plan fills in whatever the calendar didn't say. */
+  out.set.pickup=out.pickup.map(function(v){return v.who;}).join(', ');out.set.dropoff=out.dropoff.map(function(v){return v.who;}).join(', ');
+  who.forEach(function(p){out.set.work[p.name]=once[p.name.toLowerCase()]||'';});
   var plan=feed&&feed.week||{}, w=(day.getDay()+6)%7;
   ['pickup','dropoff'].forEach(function(k){var v=(plan[k]||[])[w];if(v&&!out[k].length)out[k].push({who:v,color:colorOf(v)});});
   who.forEach(function(p){
@@ -323,6 +360,7 @@ function tick(){
   $('date').textContent=DAYS[n.getDay()]+', '+MONTHS[n.getMonth()]+' '+n.getDate();
   var f=h+n.getMinutes()/60;document.body.className=((f>=NIGHT_START||f<NIGHT_END)?'night ':'')+'on-'+view;
   if((off||view!==home)&&Date.now()-touched>IDLE_MIN*60000)go(home,0);
+  if(Date.now()-touched>CLOSE_MIN*60000&&!waiting){$('ask').hidden=true;$('plan').hidden=true;}
   var stamp=iso(n)+h+':'+n.getMinutes();
   if(stamp!==lastDraw){lastDraw=stamp;draw();}
 }
@@ -336,6 +374,7 @@ function draw(){
   $('dinner').style.display=t.dinner?'':'none';$('dinner').textContent='';
   $('dinner').appendChild(el('span','','Dinner  '));$('dinner').appendChild(document.createTextNode(t.dinner));
   kid(n,today);needs(today);
+  $('askBtn').hidden=!(demo||feed&&feed.can&&feed.can.ask);
   var s='';
   if(demo)s='Sample week. Hold the clock to connect yours.';
   else if(conn&&(!feed||Date.now()-feed.at>STALE_MIN*60000))
@@ -439,9 +478,9 @@ function theme(d){
   }
 }
 /* fetch that gives up after 30 seconds instead of hanging forever */
-function get(url,opt){
+function get(url,opt,secs){
   return new Promise(function(ok,no){
-    var t=setTimeout(function(){no(new Error('Timed out'));},30000);
+    var t=setTimeout(function(){no(new Error('Timed out'));},(secs||30)*1000);
     fetch(url,Object.assign({cache:'no-store',credentials:'omit'},opt||{})).then(function(r){if(!r.ok)throw new Error('Error '+r.status);return r.json();})
       .then(function(j){clearTimeout(t);ok(j);},function(e){clearTimeout(t);no(e);});
   });
@@ -482,50 +521,149 @@ function sample(){
   var days=[];for(var i=0;i<8;i++)days.push(iso(addDays(T,i)));
   wx={at:Date.now(),current:{temperature_2m:19,weather_code:73},daily:{time:days,weather_code:[73,3,1,0,71,2,3,0],temperature_2m_max:[24,21,28,31,27,18,22,25],temperature_2m_min:[11,6,14,19,12,3,8,10]}};
 }
-var picks=[];
+var picks=[], planMode='week', dayPicks=[];
+/* One dropdown. "Other..." asks for anything else. */
+function chooser(opts,cur,none,name){
+  var S=el('select');opts=opts.slice();
+  if(cur&&opts.indexOf(cur)<0)opts.push(cur);
+  function add(v,t){var o=el('option','',t);o.value=v;S.appendChild(o);}
+  add('',none);opts.forEach(function(v){add(v,v);});add('\u0000','Other...');S.value=cur;S.setAttribute('aria-label',name);
+  S.addEventListener('change',function(){
+    if(S.value!=='\u0000'){cur=S.value;return;}
+    var v=(window.prompt(name+':')||'').trim().slice(0,30);
+    if(v){var o=el('option','',v);o.value=v;S.insertBefore(o,S.lastChild);cur=v;}
+    S.value=cur;
+  });
+  return S;
+}
+function planCols(){
+  var W=workers(),plan=feed&&feed.week||{},names=W.map(function(p){return p.name;});
+  return [{t:'Dropoff',o:names,v:plan.dropoff,k:'dropoff'},{t:'Pickup',o:names,v:plan.pickup,k:'pickup'}].concat(W.map(function(p){return {t:p.name+' at work',o:p.work.concat('Off'),v:(plan.work||{})[p.name],n:p.name};}));
+}
 function openPlan(){
-  var T=$('planTable'),W=workers(),plan=feed&&feed.week||{},names=W.map(function(p){return p.name;});
-  if(!W.length)$('planMsg').textContent=feed?'This needs the newest Code.gs. Paste it into Apps Script and deploy a new version.':'Waiting for the calendar to load. Try again in a minute.';
-  T.textContent='';picks=[];$('planSave').disabled=!W.length;
-  if(W.length)$('planMsg').textContent=demo?'This is the sample week, so changes are not kept.':'';
-  var cols=[{t:'Dropoff',o:names,v:plan.dropoff,k:'dropoff'},{t:'Pickup',o:names,v:plan.pickup,k:'pickup'}].concat(W.map(function(p){return {t:p.name+' at work',o:p.work.concat('Off'),v:(plan.work||{})[p.name],n:p.name};}));
+  var W=workers(),T=$('planTable');
+  T.textContent='';picks=[];
+  $('planMsg').textContent=!W.length?(feed?'This needs the newest Code.gs. Paste it into Apps Script and deploy a new version.':'Waiting for the calendar to load. Try again in a minute.'):demo?'This is the sample week, so changes are not kept.':'';
   if(W.length){
-    var h=el('tr');h.appendChild(el('th'));cols.forEach(function(c){h.appendChild(el('th','',c.t));});T.appendChild(h);
-    for(var i=0;i<7;i++)(function(i){
-      var tr=el('tr');tr.appendChild(el('th','',DAYS[(i+1)%7].slice(0,3)));
+    var cols=planCols(),h=el('tr');h.appendChild(el('th'));cols.forEach(function(c){h.appendChild(el('th','',c.t));});T.appendChild(h);
+    for(var i=0;i<7;i++){
+      var tr=el('tr'),D=DAYS[(i+1)%7];tr.appendChild(el('th','',D.slice(0,3)));
       cols.forEach(function(c){
-        var td=el('td'),S=el('select'),cur=(c.v||[])[i]||'',opts=c.o.slice();
-        if(cur&&opts.indexOf(cur)<0)opts.push(cur);
-        function add(v,t){var o=el('option','',t);o.value=v;S.appendChild(o);}
-        add('','Not set');opts.forEach(function(v){add(v,v);});add('\u0000','Other...');S.value=cur;
-        S.setAttribute('aria-label',DAYS[(i+1)%7]+' '+c.t);
-        S.addEventListener('change',function(){
-          if(S.value!=='\u0000'){cur=S.value;return;}
-          var v=(window.prompt(DAYS[(i+1)%7]+', '+c.t+':')||'').trim().slice(0,30);
-          if(v){var o=el('option','',v);o.value=v;S.insertBefore(o,S.lastChild);cur=v;}
-          S.value=cur;
-        });
+        var td=el('td'),S=chooser(c.o,(c.v||[])[i]||'','Not set',D+' '+c.t);
         td.appendChild(S);tr.appendChild(td);picks.push({c:c,i:i,s:S});
       });
       T.appendChild(tr);
-    })(i);
+    }
   }
-  $('plan').hidden=false;
+  var n=new Date(),shown=view==='day'?addDays(new Date(n.getFullYear(),n.getMonth(),n.getDate()),off):n;
+  $('dayDate').min=iso(n);$('dayDate').value=iso(shown<n?n:shown);
+  setMode('week');$('plan').hidden=false;
 }
+function setMode(m){
+  planMode=m;var B=document.querySelectorAll('#planTabs button');
+  for(var i=0;i<B.length;i++)B[i].className=B[i].getAttribute('data-p')===m?'on':'';
+  $('planWeek').hidden=m!=='week';$('planDay').hidden=m!=='day';
+  if(m==='day')drawDay();
+  $('planSave').disabled=!workers().length||(m==='day'&&!canDay());
+}
+function canDay(){return demo||!!(feed&&feed.can&&feed.can.day);}
+function pickedDay(){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec($('dayDate').value);return m?new Date(+m[1],m[2]-1,+m[3]):null;}
+/* Shows what is set for the picked date. Only what gets changed here is sent. */
+function drawDay(){
+  var d=pickedDay(),R=$('dayRows'),N=$('dayNote');R.textContent='';dayPicks=[];N.textContent='';
+  if(!canDay()){N.textContent='One-day changes need the newest Code.gs. Paste it into Apps Script and deploy a new version.';return;}
+  if(!d){N.textContent='Pick a date.';return;}
+  var x=forDay(d),w=(d.getDay()+6)%7,day=DAYS[d.getDay()]+', '+short(d);
+  N.textContent=x.closed?'Daycare is closed '+day+', so the wall shows who is covering instead of pickup and dropoff.':
+    feed.to&&iso(d)>feed.to?'That is further out than the wall loads, so a change already made for that day will not show here.':'Only changes '+day+'. The weekly plan stays the same.';
+  planCols().forEach(function(c){
+    var cur=c.k?x.set[c.k]:x.set.work[c.n]||'',usual=(c.v||[])[w];
+    var L=el('label','',c.t),S=chooser(c.o,cur,usual?'Weekly plan ('+usual+')':'Weekly plan (not set)',day+', '+c.t);
+    L.appendChild(S);R.appendChild(L);dayPicks.push({c:c,s:S,was:cur});
+  });
+}
+$('dayDate').addEventListener('change',function(){$('planMsg').textContent='';drawDay();});
+$('planTabs').addEventListener('click',function(e){var m=e.target.getAttribute('data-p');if(m){$('planMsg').textContent=demo?'This is the sample week, so changes are not kept.':'';setMode(m);}});
 $('gear').addEventListener('click',openPlan);
 $('planClose').addEventListener('click',function(){$('plan').hidden=true;});
 $('planConn').addEventListener('click',function(){$('plan').hidden=true;openSetup();});
+/* Every change goes through here. The answer can carry a fresh copy of the calendar. */
+function send(data,secs){
+  data.key=conn.key;
+  return get(conn.url,{method:'POST',body:JSON.stringify(data)},secs||60).then(function(j){
+    if(!j.ok){var e=new Error(j.error||'Something went wrong');e.told=true;throw e;}
+    if(j.feed&&j.feed.ok){feed=j.feed;feed.at=Date.now();save('feed',feed);problem='';}
+    return j;
+  });
+}
 $('planForm').addEventListener('submit',function(ev){
   ev.preventDefault();
-  var w={pickup:[],dropoff:[],work:{}};
-  picks.forEach(function(p){var a=p.c.k?w[p.c.k]:(w.work[p.c.n]=w.work[p.c.n]||[]);a[p.i]=p.s.value;});
-  function done(saved){feed.week=saved;if(!demo)save('feed',feed);$('plan').hidden=true;draw();}
-  if(demo)return done(w);
+  var data;
+  function done(j){if(j&&j.week){feed.week=j.week;save('feed',feed);}$('plan').hidden=true;draw();}
+  if(planMode==='day'){
+    var d=pickedDay(),set={work:{}},n=0;
+    if(!d){$('planMsg').textContent='Pick a date first.';return;}
+    dayPicks.forEach(function(p){if(p.s.value===p.was)return;n++;if(p.c.k)set[p.c.k]=p.s.value;else set.work[p.c.n]=p.s.value;});
+    if(!n){$('planMsg').textContent='Nothing changed for that day.';return;}
+    data={action:'day',date:iso(d),set:set};
+  }else{
+    var w={pickup:[],dropoff:[],work:{}};
+    picks.forEach(function(p){var a=p.c.k?w[p.c.k]:(w.work[p.c.n]=w.work[p.c.n]||[]);a[p.i]=p.s.value;});
+    data={week:w};
+    if(demo){feed.week=w;return done();}
+  }
+  if(demo)return done();
   $('planSave').disabled=true;$('planMsg').textContent='Saving...';
-  get(conn.url,{method:'POST',body:JSON.stringify({key:conn.key,week:w})}).then(function(j){if(!j.ok){var e=new Error(j.error);e.told=true;throw e;}done(j.week);})
-    .catch(function(e){$('planMsg').textContent=e.told?e.message+'.':'Could not save. Check the Wi-Fi and that the newest Code.gs is deployed.';})
+  send(data).then(done).catch(function(e){$('planMsg').textContent=e.told?e.message+'.':'Could not tell if that saved. Check the Wi-Fi, then look at the calendar before trying again.';})
     .then(function(){$('planSave').disabled=false;});
 });
+
+/* ---- Ask Claude. Nothing changes until Confirm is tapped. ---- */
+var chat=[], waiting=false, openCard=null;
+function say(cls,text){var d=el('div',cls,text);$('askLog').appendChild(d);$('askLog').scrollTop=$('askLog').scrollHeight;return d;}
+function openAsk(){
+  chat=[];openCard=null;$('askLog').textContent='';
+  say('','Tell me what to change, like "I\'m working from home Tuesday" or "Add dentist Thursday at 3". You can ask about the calendar too.');
+  $('ask').hidden=false;$('askText').value='';
+}
+function settle(note){if(!openCard)return;var B=openCard.querySelectorAll('button');for(var i=0;i<B.length;i++)B[i].disabled=true;chat.push({role:'user',text:note});openCard=null;}
+function busyAsk(on){waiting=on;$('askSend').disabled=on;}
+$('askBtn').addEventListener('click',openAsk);
+$('askClose').addEventListener('click',function(){$('ask').hidden=true;});
+$('askForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var t=$('askText').value.trim();if(!t||waiting)return;
+  settle('(I did not confirm those changes.)');
+  $('askText').value='';say('me',t);chat.push({role:'user',text:t});
+  if(demo){say('','This is the sample week. Connect your calendar and I can help for real.');return;}
+  var log=chat,w=say('wait','Thinking...');busyAsk(true);
+  send({action:'ask',messages:chat.slice(-12)},120).then(function(j){
+    if(log!==chat)return;
+    $('askLog').removeChild(w);if(j.reply)say('',j.reply);
+    var text=j.reply||'';
+    if(j.changes&&j.changes.length){text+='\n(Proposed: '+j.changes.map(function(c){return c.text;}).join('; ')+')';card(j.changes);}
+    chat.push({role:'assistant',text:text.slice(0,1000)});
+  }).catch(function(e){if(log!==chat)return;$('askLog').removeChild(w);chat.pop();say('bad',e.told?e.message+'.':'No answer. Check the Wi-Fi and try again.');})
+    .then(function(){busyAsk(false);});
+});
+function card(changes){
+  var C=say('plan',''),U=el('ul'),yes=el('button','','Confirm'),no=el('button','alt','Cancel');
+  yes.type=no.type='button';
+  changes.forEach(function(c){U.appendChild(el('li','',c.text));});
+  C.appendChild(U);C.appendChild(yes);C.appendChild(no);openCard=C;$('askLog').scrollTop=$('askLog').scrollHeight;
+  no.addEventListener('click',function(){settle('(I tapped Cancel. Nothing was changed.)');say('','OK, nothing changed.');});
+  yes.addEventListener('click',function(){
+    if(waiting)return;
+    var log=chat,w;settle('(I tapped Confirm.)');w=say('wait','Saving...');busyAsk(true);
+    send({action:'run',changes:changes.map(function(c){return c.change;})}).then(function(j){
+      draw();if(log!==chat)return;
+      $('askLog').removeChild(w);if(j.done.length)say('','Done. It\'s on the wall.');
+      if(j.failed.length)say('bad','These did not work: '+j.failed.join('; ')+'.');
+      chat.push({role:'user',text:'(Result: '+j.done.length+' saved'+(j.failed.length?', failed: '+j.failed.join('; '):'')+'.)'});
+    }).catch(function(e){if(log!==chat)return;$('askLog').removeChild(w);say('bad',e.told?e.message+'.':'I can\'t tell if that saved. Look at the calendar before trying again.');})
+      .then(function(){busyAsk(false);});
+  });
+}
 function openSetup(){$('url').value=conn?conn.url:'';$('key').value=conn?conn.key:'';$('msg').textContent='';$('setup').hidden=false;}
 $('form').addEventListener('submit',function(ev){
   ev.preventDefault();
@@ -542,7 +680,7 @@ for(var b=0;b<tabBtns.length;b++)tabBtns[b].addEventListener('click',function(){
 $('prev').addEventListener('click',function(){go(view,off-1);});
 $('next').addEventListener('click',function(){go(view,off+1);});
 $('back').addEventListener('click',function(){go(view,0);});
-['touchstart','mousedown','click'].forEach(function(x){document.addEventListener(x,function(){touched=Date.now();},true);});
+['touchstart','mousedown','click','input','keydown'].forEach(function(x){document.addEventListener(x,function(){touched=Date.now();},true);});
 var hold;
 $('clock').addEventListener('touchstart',function(){hold=setTimeout(openSetup,3000);});
 $('clock').addEventListener('mousedown',function(){clearTimeout(hold);hold=setTimeout(openSetup,3000);});
