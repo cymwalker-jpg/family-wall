@@ -386,10 +386,10 @@ function draw(){
   drawMain(n,today);
   theme(n);
 }
-/* ---- Day / Week / Month. Weeks run Monday to Sunday. ---- */
+/* ---- Day / Week / Month. Week is today plus the next 6 days and rolls at midnight. Month rows run Monday to Sunday. ---- */
 function monday(d){return addDays(d,-((d.getDay()+6)%7));}
 function short(d){return MONTHS[d.getMonth()].slice(0,3)+' '+d.getDate();}
-function anchor(today,o){return view==='day'?addDays(today,o):view==='week'?addDays(monday(today),7*o):new Date(today.getFullYear(),today.getMonth()+o,1);}
+function anchor(today,o){return view==='day'?addDays(today,o):view==='week'?addDays(today,7*o):new Date(today.getFullYear(),today.getMonth()+o,1);}
 /* Only let the arrows go as far as the feed has events. */
 function inRange(d,today){
   var last=view==='day'?d:view==='week'?addDays(d,6):new Date(d.getFullYear(),d.getMonth()+1,0);
@@ -406,9 +406,9 @@ function drawMain(n,today){
   ({day:dayView,week:weekView,month:monthView})[view](V,d,today,n);
 }
 function side(box,k,v,c){var l=el('div','ln '+c);l.appendChild(el('span','',k));l.appendChild(el('i'));l.appendChild(el('b','',v));box.appendChild(l);}
-function weekView(V,mon,today){
+function weekView(V,first,today){
   for(var i=0;i<7;i++){
-    var d=addDays(mon,i),x=forDay(d),r=el('div','day'+(d<today?' gone':+d===+today?' now':'')),a=el('div'),E=el('div','evs'),S=el('div','side'),nm=el('div','name');
+    var d=addDays(first,i),x=forDay(d),r=el('div','day'+(d<today?' gone':+d===+today?' now':'')),a=el('div'),E=el('div','evs'),S=el('div','side'),nm=el('div','name');
     nm.appendChild(el('span','',DAYS[d.getDay()].slice(0,3)));nm.appendChild(el('span','num',d.getDate()));a.appendChild(nm);
     if(x.need)E.appendChild(el('div','flag','Needs coverage'));
     if(!x.events.length&&feed)E.appendChild(el('div','free','Open'));
