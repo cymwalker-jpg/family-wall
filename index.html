@@ -154,6 +154,9 @@ body.night #fx{display:none}
 .modal button{font:inherit;font-weight:600;padding:12px 18px;margin:16px 10px 0 0;border-radius:10px;border:1px solid #16382f;background:#16382f;color:#fff}
 .modal button.alt{background:#fff;color:#16382f}
 .modal button:disabled{opacity:.5}
+.warn{border:2px solid #d98a00;background:#fff4d6;color:#3d2a00;border-radius:12px;padding:12px 14px;margin-top:12px;line-height:1.4}
+.warn[hidden]{display:none}.warn b{display:block;margin-bottom:4px}
+.modal button.risky{background:#d98a00;border-color:#d98a00;color:#1f1500}
 .modal .msg{color:#a32424;margin-top:10px}.modal .msg:empty{display:none}
 .pick{display:flex;background:#dde6e1;border-radius:12px;padding:3px;margin-bottom:14px}
 .modal .pick button{flex:1;margin:0;padding:10px;border:0;background:none;color:#16382f}
@@ -216,6 +219,7 @@ body.night #fx{display:none}
     <p>Repeats every week. When daycare is closed, add "Coverage: Grandma" or an all-day PTO event to clear the warning.</p>
     <div class="scroll"><table id="planTable"></table></div>
     </div>
+    <div id="planWarn" class="warn" role="alert" hidden></div>
     <p id="planMsg" class="msg" role="status"></p>
     <button type="submit" id="planSave">Save</button><button type="button" class="alt" id="planClose">Cancel</button><button type="button" class="alt" id="planConn">Calendar connection</button>
   </form>
@@ -506,7 +510,10 @@ function sample(){
     e('Dinner: Pizza night','family',3,17),e('Date night','family',4,18,30,180),e('Kiddo swim lessons','green',5,10),e('Mom: brunch','teal',5,11,30),e('Dad: gym','red',5,8),e('Game night','family',5,18),e('Birthday party','green',5,14),e('Groceries','family',5,16)]};
   for(var k=-6;k<16;k++)if(k)feed.events.push(e('Mom: yoga','teal',k*7,18,30),e('Dad: gym','red',k*7+2,6,30),e('Kiddo swim lessons','green',k*7+5,10),all('Recycling out','family',k*7+3));
 }
-var picks=[], planMode='week', dayPicks=[];
+var picks=[], planMode='week', dayPicks=[], armed=false;
+function warnBox(box,list){box.textContent='';box.appendChild(el('b','','Too far away for this'));list.forEach(function(t){box.appendChild(el('div','',t+'.'));});}
+/* Armed = the warning is on screen, so the next Save is the override. Any edit takes it back. */
+function arm(list){armed=!!list;$('planWarn').hidden=!list;if(list){warnBox($('planWarn'),list);$('planMsg').textContent='';}$('planSave').textContent=list?'Override and save':'Save';$('planSave').className=list?'risky':'';if(list)$('planWarn').scrollIntoView({block:'nearest'});}
 /* One dropdown. "Other..." asks for anything else. */
 function chooser(opts,cur,none,name){
   var S=el('select');opts=opts.slice();
@@ -514,7 +521,7 @@ function chooser(opts,cur,none,name){
   function add(v,t){var o=el('option','',t);o.value=v;S.appendChild(o);}
   add('',none);opts.forEach(function(v){add(v,v);});add('\u0000','Other...');S.value=cur;S.setAttribute('aria-label',name);
   S.addEventListener('change',function(){
-    if(S.value!=='\u0000'){cur=S.value;return;}
+    arm(null);if(S.value!=='\u0000'){cur=S.value;return;}
     var v=(window.prompt(name+':')||'').trim().slice(0,30);
     if(v){var o=el('option','',v);o.value=v;S.insertBefore(o,S.lastChild);cur=v;}
     S.value=cur;
@@ -545,7 +552,7 @@ function openPlan(){
   setMode('week');$('plan').hidden=false;
 }
 function setMode(m){
-  planMode=m;var B=document.querySelectorAll('#planTabs button');
+  arm(null);planMode=m;var B=document.querySelectorAll('#planTabs button');
   for(var i=0;i<B.length;i++)B[i].className=B[i].getAttribute('data-p')===m?'on':'';
   $('planWeek').hidden=m!=='week';$('planDay').hidden=m!=='day';
   if(m==='day')drawDay();
@@ -567,7 +574,7 @@ function drawDay(){
     L.appendChild(S);R.appendChild(L);dayPicks.push({c:c,s:S,was:cur});
   });
 }
-$('dayDate').addEventListener('change',function(){$('planMsg').textContent='';drawDay();});
+$('dayDate').addEventListener('change',function(){arm(null);$('planMsg').textContent='';drawDay();});
 $('planTabs').addEventListener('click',function(e){var m=e.target.getAttribute('data-p');if(m){$('planMsg').textContent=demo?'This is the sample week, so changes are not kept.':'';setMode(m);}});
 $('gear').addEventListener('click',openPlan);
 $('planClose').addEventListener('click',function(){$('plan').hidden=true;});
@@ -576,7 +583,7 @@ $('planConn').addEventListener('click',function(){$('plan').hidden=true;openSetu
 function send(data,secs){
   data.key=conn.key;
   return get(conn.url,{method:'POST',body:JSON.stringify(data)},secs||60).then(function(j){
-    if(!j.ok){var e=new Error(j.error||'Something went wrong');e.told=true;throw e;}
+    if(!j.ok){var e=new Error(j.error||'Something went wrong');e.told=true;e.clashes=j.clashes;throw e;}
     if(j.feed&&j.feed.ok){feed=j.feed;feed.at=Date.now();save('feed',feed);problem='';}
     return j;
   });
@@ -598,8 +605,9 @@ $('planForm').addEventListener('submit',function(ev){
     if(demo){feed.week=w;return done();}
   }
   if(demo)return done();
+  if(armed)data.override=true;
   $('planSave').disabled=true;$('planMsg').textContent='Saving...';
-  send(data).then(done).catch(function(e){$('planMsg').textContent=e.told?e.message+'.':'Could not tell if that saved. Check the Wi-Fi, then look at the calendar before trying again.';})
+  send(data).then(done).catch(function(e){if(e.clashes){arm(e.clashes);return;}$('planMsg').textContent=e.told?e.message+'.':'Could not tell if that saved. Check the Wi-Fi, then look at the calendar before trying again.';})
     .then(function(){$('planSave').disabled=false;});
 });
 
@@ -626,26 +634,26 @@ $('askForm').addEventListener('submit',function(ev){
     if(log!==chat)return;
     $('askLog').removeChild(w);if(j.reply)say('',j.reply);
     var text=j.reply||'';
-    if(j.changes&&j.changes.length){text+='\n(Proposed: '+j.changes.map(function(c){return c.text;}).join('; ')+')';card(j.changes);}
+    if(j.changes&&j.changes.length){text+='\n(Proposed: '+j.changes.map(function(c){return c.text;}).join('; ')+')';if(j.clashes&&j.clashes.length)text+='\n(Warning shown: '+j.clashes.join('; ')+')';card(j.changes,j.clashes);}
     chat.push({role:'assistant',text:text.slice(0,1000)});
   }).catch(function(e){if(log!==chat)return;$('askLog').removeChild(w);chat.pop();say('bad',e.told?e.message+'.':'No answer. Check the Wi-Fi and try again.');})
     .then(function(){busyAsk(false);});
 });
-function card(changes){
-  var C=say('plan',''),U=el('ul'),yes=el('button','','Confirm'),no=el('button','alt','Cancel');
+function card(changes,clashes){
+  var far=clashes&&clashes.length,C=say('plan',''),U=el('ul'),yes=el('button',far?'risky':'',far?'Override and confirm':'Confirm'),no=el('button','alt','Cancel');
   yes.type=no.type='button';
   changes.forEach(function(c){U.appendChild(el('li','',c.text));});
-  C.appendChild(U);C.appendChild(yes);C.appendChild(no);openCard=C;$('askLog').scrollTop=$('askLog').scrollHeight;
+  C.appendChild(U);if(far){var W=el('div','warn');warnBox(W,clashes);C.appendChild(W);}C.appendChild(yes);C.appendChild(no);openCard=C;$('askLog').scrollTop=$('askLog').scrollHeight;
   no.addEventListener('click',function(){settle('(I tapped Cancel. Nothing was changed.)');say('','OK, nothing changed.');});
   yes.addEventListener('click',function(){
     if(waiting)return;
-    var log=chat,w;settle('(I tapped Confirm.)');w=say('wait','Saving...');busyAsk(true);
-    send({action:'run',changes:changes.map(function(c){return c.change;})}).then(function(j){
+    var log=chat,w;settle(far?'(I saw the warning and tapped Override and confirm.)':'(I tapped Confirm.)');w=say('wait','Saving...');busyAsk(true);
+    send({action:'run',override:!!far,changes:changes.map(function(c){return c.change;})}).then(function(j){
       draw();if(log!==chat)return;
       $('askLog').removeChild(w);if(j.done.length)say('','Done. It\'s on the wall.');
       if(j.failed.length)say('bad','These did not work: '+j.failed.join('; ')+'.');
       chat.push({role:'user',text:'(Result: '+j.done.length+' saved'+(j.failed.length?', failed: '+j.failed.join('; '):'')+'.)'});
-    }).catch(function(e){if(log!==chat)return;$('askLog').removeChild(w);say('bad',e.told?e.message+'.':'I can\'t tell if that saved. Look at the calendar before trying again.');})
+    }).catch(function(e){if(log!==chat)return;$('askLog').removeChild(w);if(e.clashes){card(changes,e.clashes);return;}say('bad',e.told?e.message+'.':'I can\'t tell if that saved. Look at the calendar before trying again.');})
       .then(function(){busyAsk(false);});
   });
 }
