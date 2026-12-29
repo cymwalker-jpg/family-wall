@@ -164,12 +164,8 @@ body.night #fx{display:none}
 @keyframes rain{from{transform:translate3d(0,0,0) rotate(6deg)}to{transform:translate3d(-11vmin,118vh,0) rotate(6deg)}}
 @keyframes flash{0%,96%,100%{opacity:0}97.5%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){#fx{display:none}}
-/* Split strip under the iPad status bar, to match the two columns. Month view and portrait are green all the way across. */
-.cap{position:fixed;z-index:1;top:0;height:calc(env(safe-area-inset-top) + 4px)}
-#capL{left:0;width:calc(38% + var(--sx,0px));background-color:var(--panel)}
-#capR{right:0;left:calc(38% + var(--sx,0px));background-color:var(--bg)}
-.on-month #capL{width:100%}.on-month #capR{display:none}
-@media (orientation:portrait){#capL{width:100%}#capR{display:none}}
+/* Solid strip under the iPad status bar. One fixed element with one flat color, so iPadOS has nothing to blur. */
+#cap{position:fixed;z-index:1;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 4px);background-color:var(--panel)}
 #rest{position:fixed;z-index:1;top:0;left:0;right:0;bottom:calc(0px - var(--gap,0px));background:#000;color:#38453f}
 #rest[hidden]{display:none}
 #restIn{position:absolute;width:60vmin;transition:opacity 1.5s}
@@ -242,7 +238,7 @@ body.night #fx{display:none}
   </section>
 </div>
 <div id="fx" aria-hidden="true"></div>
-<div id="capL" class="cap"></div><div id="capR" class="cap"></div>
+<div id="cap"></div>
 <div id="rest" hidden><div id="restIn"></div></div>
 <div id="plan" class="modal" hidden>
   <form id="planForm">
@@ -259,6 +255,7 @@ body.night #fx{display:none}
     <div id="planWarn" class="warn" role="alert" hidden></div>
     <p id="planMsg" class="msg" role="status"></p>
     <p style="font-size:13px;margin-top:10px">Weather by Open-Meteo.com. Alerts by the National Weather Service.</p>
+    <p id="ver" style="font-size:12px;opacity:.7"></p>
     <button type="submit" id="planSave">Save</button><button type="button" class="alt" id="planClose">Cancel</button><button type="button" class="alt" id="planConn">Calendar connection</button>
   </form>
 </div>
@@ -807,9 +804,11 @@ $('clock').addEventListener('mousedown',function(){clearTimeout(hold);hold=setTi
 /* Extra help staying awake on newer iPads. Auto-Lock: Never is still the real fix. */
 /* iPadOS can lay a Home Screen app out short by the status bar height, leaving an empty band at the bottom. Stretch the page to fill it. */
 function stretch(){
-  var a=screen.width,b=screen.height,land=window.innerWidth>window.innerHeight,full=land?Math.min(a,b):Math.max(a,b),g=full-window.innerHeight;
-  document.documentElement.style.setProperty('--gap',(navigator.standalone&&window.innerWidth===(land?Math.max(a,b):Math.min(a,b))&&g>0&&g<=60?g:0)+'px');
-  lastDraw='';
+  var st=document.documentElement.style,a=screen.width,b=screen.height,w=window.innerWidth,land=w>window.innerHeight,full=land?Math.min(a,b):Math.max(a,b),h,g;
+  st.setProperty('--gap','0px');h=document.documentElement.clientHeight;h=Math.min(h,window.innerHeight);g=full-h;
+  if(!navigator.standalone||g<0||g>60)g=0;
+  st.setProperty('--gap',g+'px');lastDraw='';
+  $('ver').textContent='Version 10. Page '+w+' x '+h+', window '+window.innerHeight+', screen '+a+' x '+b+', fill '+g+(navigator.standalone?'':', browser');
 }
 window.addEventListener('resize',function(){stretch();tick();});stretch();
 function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').catch(function(){});}
