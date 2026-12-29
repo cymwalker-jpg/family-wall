@@ -38,6 +38,8 @@ body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
 .wxa .hot{background:#c62828;color:#fff}
 .night .wxa div:not(.hot){background:#8a6c2c;color:#0b0b06}
 .dwx{display:flex;align-items:center;font-size:2.05vmin;color:var(--soft);white-space:nowrap;margin-top:.3vmin}.dwx .ico{margin-right:.6vmin}
+.at{display:flex;align-items:center;font-size:2.05vmin;font-weight:600;line-height:1.2;white-space:nowrap;margin-top:.4vmin}.at i{flex:none;width:1.2vmin;height:1.2vmin;border-radius:50%;margin:0 1vmin 0 .7vmin;background:var(--family)}.at b{font-weight:600;overflow:hidden;text-overflow:ellipsis;margin-right:.6vmin}
+.at .c-red{background:var(--red)}.at .c-teal{background:var(--teal)}.at .c-green{background:var(--green)}
 .list{flex:1;min-height:0;overflow:hidden;margin-top:2.6vmin;padding-top:2.4vmin;border-top:1px solid var(--panel-line)}
 .ev{display:flex;align-items:stretch;min-width:0}
 .bar{flex:none;width:1.3vmin;border-radius:.45vmin;background:var(--family)}
@@ -85,7 +87,7 @@ body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
 .view .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .view .time{color:var(--soft);white-space:nowrap}
 .v-week{display:grid;grid-template-rows:repeat(7,minmax(0,1fr))}
-.day{display:grid;grid-template-columns:13.6vmin minmax(0,1fr) 20.6vmin;border-top:1px solid var(--line);padding:.9vmin 0;min-height:0;overflow:hidden}
+.day{display:grid;grid-template-columns:13.6vmin minmax(0,1fr);border-top:1px solid var(--line);padding:.9vmin 0;min-height:0;overflow:hidden}
 .day.gone{opacity:.45}
 .name{font-size:3vmin;font-weight:700;line-height:1.15}
 .num{font-size:2.4vmin;font-weight:500;color:var(--soft);margin-left:.8vmin}
@@ -97,11 +99,7 @@ body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
 .evs .time{font-size:2.1vmin;order:-1;flex:none;width:9.6vmin}
 .evs.two .time{width:auto;margin-right:1vmin}.evs.two .all .time{display:none}
 .free{color:var(--soft);font-size:2.3vmin}
-.side{min-width:0;padding-left:1.2vmin}
-.side .ln{font-size:2.15vmin;line-height:1.3}
-.side .ln span{width:6.6vmin;color:var(--soft)}
 .ln.c-none i{visibility:hidden}
-.side .ln i{width:1.3vmin;height:1.3vmin;margin-right:.8vmin}
 .v-day{display:flex;flex-direction:column}
 .facts{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-column-gap:3vmin;padding:.4vmin 0 1vmin}
 .facts .grp+.grp{margin-top:0}
@@ -149,7 +147,7 @@ body.on-month{background:var(--panel) linear-gradient(to bottom,var(--panel) cal
   .list .ev{margin-bottom:1.4vmin}.list .title{font-size:3vmin}.empty{grid-column:1/3}
   .kid{padding:1.2vmin 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-column-gap:3vmin}.kid .when{grid-column:1/3;margin-bottom:.4vmin}.kid .grp+.grp{margin-top:0}.kid .ln{font-size:2.8vmin}.dinner{padding-top:1.2vmin}
   .main{padding-top:1.2vmin}
-  .day{grid-template-columns:13vmin minmax(0,1fr) 22vmin;padding:.6vmin 0}.name{font-size:2.7vmin}
+  .day{grid-template-columns:13vmin minmax(0,1fr);padding:.6vmin 0}.name{font-size:2.5vmin}.dwx,.at{font-size:1.75vmin;line-height:1.15;margin-top:0}
   body:not(.on-month) .wxa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-column-gap:1.2vmin}.wxa div{font-size:2.3vmin;padding:.6vmin 1.2vmin;margin-top:.8vmin}.wxa div.wide{grid-column:1/3}
   .on-month .wx span{display:none}
   .on-month .clock{font-size:7.5vmin}.on-month .date{font-size:3.3vmin;margin-left:3vmin}
@@ -525,17 +523,20 @@ function drawMain(n,today){
   ({day:dayView,week:weekView,month:monthView})[view](V,d,today,n);
 }
 function side(box,k,v,c){var l=el('div','ln '+c);l.appendChild(el('span','',k));l.appendChild(el('i'));l.appendChild(el('b','',v));box.appendChild(l);}
+var SHORT_PLACE={Rochester:'Roch'};
 function weekView(V,first,today){
   for(var i=0;i<7;i++){
-    var d=addDays(first,i),x=forDay(d),r=el('div','day'+(d<today?' gone':+d===+today?' now':'')),a=el('div'),E=el('div','evs'),S=el('div','side'),nm=el('div','name');
+    var d=addDays(first,i),x=forDay(d),r=el('div','day'+(d<today?' gone':+d===+today?' now':'')),a=el('div'),E=el('div','evs'),W=el('div','at'),nm=el('div','name');
     nm.appendChild(el('span','',DAYS[d.getDay()].slice(0,3)));nm.appendChild(el('span','num',d.getDate()));a.appendChild(nm);
     var fc=forecast(d);if(fc){var w=el('div','dwx');w.appendChild(icon(fc.sky[1]));w.appendChild(document.createTextNode(fc.hi+'\u00b0/'+fc.lo+'\u00b0'));w.setAttribute('aria-label',fc.sky[0]);a.appendChild(w);}
     if(x.need)E.appendChild(el('div','flag','Needs coverage'));
-    if(!x.events.length&&feed)E.appendChild(el('div','free','Open'));
+    if(!x.events.length&&!x.dinner&&feed)E.appendChild(el('div','free','Open'));
     x.events.forEach(function(ev){E.appendChild(row(ev,ev.label));});
-    x.work.forEach(function(p){side(S,p.name,p.at,'c-'+tint(p.color));});
-    if(x.dinner)side(S,'Dinner',x.dinner,'c-none');
-    r.appendChild(a);r.appendChild(E);r.appendChild(S);V.appendChild(r);
+    if(x.dinner)E.appendChild(row({title:x.dinner,color:'family'},'Dinner'));
+    /* Where people work, small, under the weather. Days off show nothing. */
+    x.work.forEach(function(p){if(p.at==='Off')return;W.appendChild(el('i','c-'+tint(p.color)));W.appendChild(el('b','',SHORT_PLACE[p.at]||p.at));});
+    if(W.firstChild)a.appendChild(W);
+    r.appendChild(a);r.appendChild(E);V.appendChild(r);
     if(E.scrollHeight>E.clientHeight+1)E.className='evs two';
     fit(E);
   }
@@ -808,7 +809,7 @@ $('clock').addEventListener('mousedown',function(){clearTimeout(hold);hold=setTi
 /* Extra help staying awake on newer iPads. Auto-Lock: Never is still the real fix. */
 /* Version and sizes, shown at the bottom of Settings. The status bar is its own black bar, so the page starts below it. */
 function sizes(){
-  $('ver').textContent='Version 12. Page '+window.innerWidth+' x '+document.documentElement.clientHeight+', window '+window.innerHeight+', screen '+screen.width+' x '+screen.height+(navigator.standalone?'':', browser');
+  $('ver').textContent='Version 13. Page '+window.innerWidth+' x '+document.documentElement.clientHeight+', window '+window.innerHeight+', screen '+screen.width+' x '+screen.height+(navigator.standalone?'':', browser');
 }
 window.addEventListener('resize',function(){sizes();lastDraw='';tick();});sizes();
 function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').catch(function(){});}
