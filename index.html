@@ -20,7 +20,7 @@ body.night{
   --bg:#070d0b; --ink:#93a59d; --soft:#667a71; --line:#18241f; --card:#101a16;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden}
+html{height:calc(100% + var(--gap,0px))}body{height:100%}html,body{overflow:hidden}
 html{background-color:#16382f}html:has(body.night){background-color:#0a1512}
 body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;background:var(--panel) linear-gradient(to right,var(--panel) calc(38% + var(--sx,0px)),var(--bg) calc(38% + var(--sx,0px)));color:var(--ink);
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-size:2.35vmin}
@@ -68,7 +68,7 @@ body{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
 .dinner span{color:var(--panel-soft);font-weight:500}
 .status{font-size:2.1vmin;color:var(--alert);margin-top:1.4vmin}
 .status:empty{display:none}
-.main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:1.6vmin 3vmin;padding-top:calc(1.6vmin + env(safe-area-inset-top))}
+.main{display:flex;flex-direction:column;min-height:0;min-width:0;padding:1.6vmin 3vmin;padding-top:calc(1.6vmin + 4px + env(safe-area-inset-top))}
 .top{flex:none;display:flex;align-items:center;height:6.4vmin;margin-bottom:1vmin}
 .top button{font:inherit;font-size:2.4vmin;font-weight:600;color:var(--ink);background:none;border:0;height:6vmin;min-width:6vmin;flex:none;padding:0 1.35vmin;border-radius:1.2vmin}
 .tabs{display:flex;background:var(--line);border-radius:1.4vmin;padding:.2vmin}
@@ -164,7 +164,13 @@ body.night #fx{display:none}
 @keyframes rain{from{transform:translate3d(0,0,0) rotate(6deg)}to{transform:translate3d(-11vmin,118vh,0) rotate(6deg)}}
 @keyframes flash{0%,96%,100%{opacity:0}97.5%{opacity:.3}}
 @media (prefers-reduced-motion:reduce){#fx{display:none}}
-#rest{position:fixed;z-index:1;top:0;left:0;right:0;bottom:0;background:#000;color:#38453f}
+/* Split strip under the iPad status bar, to match the two columns. Month view and portrait are green all the way across. */
+.cap{position:fixed;z-index:1;top:0;height:calc(env(safe-area-inset-top) + 4px)}
+#capL{left:0;width:calc(38% + var(--sx,0px));background-color:var(--panel)}
+#capR{right:0;left:calc(38% + var(--sx,0px));background-color:var(--bg)}
+.on-month #capL{width:100%}.on-month #capR{display:none}
+@media (orientation:portrait){#capL{width:100%}#capR{display:none}}
+#rest{position:fixed;z-index:1;top:0;left:0;right:0;bottom:calc(0px - var(--gap,0px));background:#000;color:#38453f}
 #rest[hidden]{display:none}
 #restIn{position:absolute;width:60vmin;transition:opacity 1.5s}
 #rest .rc{font-size:17vmin;line-height:1;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -236,6 +242,7 @@ body.night #fx{display:none}
   </section>
 </div>
 <div id="fx" aria-hidden="true"></div>
+<div id="capL" class="cap"></div><div id="capR" class="cap"></div>
 <div id="rest" hidden><div id="restIn"></div></div>
 <div id="plan" class="modal" hidden>
   <form id="planForm">
@@ -798,6 +805,13 @@ $('clock').addEventListener('mousedown',function(){clearTimeout(hold);hold=setTi
 ['touchend','touchcancel','mouseup','mouseleave'].forEach(function(x){$('clock').addEventListener(x,function(){clearTimeout(hold);});});
 
 /* Extra help staying awake on newer iPads. Auto-Lock: Never is still the real fix. */
+/* iPadOS can lay a Home Screen app out short by the status bar height, leaving an empty band at the bottom. Stretch the page to fill it. */
+function stretch(){
+  var a=screen.width,b=screen.height,land=window.innerWidth>window.innerHeight,full=land?Math.min(a,b):Math.max(a,b),g=full-window.innerHeight;
+  document.documentElement.style.setProperty('--gap',(navigator.standalone&&window.innerWidth===(land?Math.max(a,b):Math.min(a,b))&&g>0&&g<=60?g:0)+'px');
+  lastDraw='';
+}
+window.addEventListener('resize',function(){stretch();tick();});stretch();
 function awake(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').catch(function(){});}
 document.addEventListener('visibilitychange',function(){if(!document.hidden){awake();tick();refresh();}});
 window.addEventListener('online',refresh);window.addEventListener('resize',draw);
